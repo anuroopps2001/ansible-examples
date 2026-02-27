@@ -1,0 +1,39 @@
+---
+- name: Scenario 01 Play
+  hosts: managed_nodes
+  become: true
+  tasks:
+    - name: Backup existing files on remote server 
+      ansible.builtin.copy:
+        src: /etc/apache2/apache2.conf
+        dest: /etc/apache2/apache2.conf.bak
+        remote_src: true
+
+    - block:
+        - name: Deploy a new config
+          ansible.builtin.copy:
+            src: files/apache2.conf
+            dest: /etc/apache2/apache2.conf
+          notify: Restart Apache
+
+        - name: Validate the apache config
+          ansible.builtin.command: apache2ctl configtest
+          register: configtest_result
+          failed_when: "'System OK' not in configtest_result.stdout"  # Failure condition
+
+      rescue:
+        - name: Restore old config
+          ansible.builtin.copy:
+            src: /etc/apache2/apache2.conf.bak
+            dest: /etc/apache2/apache2.conf
+            remote_src: true
+
+        - name: Fail Safely
+          ansible.builtin.debug:
+            msg: "Config Invalid. Rolled back"
+
+  handlers:
+    - name: Restart Apache
+      ansible.builtin.service:
+        name: apache2
+        state: restarted

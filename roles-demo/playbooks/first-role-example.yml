@@ -1,0 +1,6 @@
+---
+- name: Working with roles
+  hosts: managed_nodes
+  become: true
+  roles:
+    - apache

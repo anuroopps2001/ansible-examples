@@ -1,0 +1,4 @@
+- name: Restart Apache
+  ansible.builtin.service:
+    name: "{{  web_server }}"
+    state: restarted

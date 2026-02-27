@@ -1,0 +1,22 @@
+---
+- name: handler failure play
+  hosts: managed_nodes
+  gather_facts: no
+  force_handlers: true  # have high precedance over ignore_errors specified at task level
+  tasks:
+    - name: Update index image
+      become: true
+      ansible.builtin.copy:
+        content: "Force handlers!"
+        dest: /var/www/html/index.html
+      notify: Restart Apache
+
+    - name: Force a Failure
+      ansible.builtin.command: /bin/false
+
+  handlers:
+    - name: Restart Apache
+      become: true
+      ansible.builtin.service:
+        name: apache2
+        state: restarted

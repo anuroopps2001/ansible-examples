@@ -1,0 +1,33 @@
+---
+- name: handler failure play
+  hosts: managed_nodes
+  force_handlers: true
+  gather_facts: no
+  tasks:
+    - block:
+        - name: Update index image
+          become: true
+          ansible.builtin.copy:
+            content: "Force handlers with block rescue and always.!"
+            dest: /var/www/html/index.html
+          notify: Restart Apache   # handler will run, only if something changes
+
+        - name: Force failure inside block
+          ansible.builtin.command: /bin/false
+            
+      rescue:
+        - name: Handle the error
+          debug:
+            msg: "Failure handled in rescue"
+
+      always:
+        - name: Always running task
+          debug:
+            msg: "This always executes"
+
+  handlers:
+    - name: Restart Apache
+      become: true
+      ansible.builtin.service:
+        name: apache2
+        state: restarted

@@ -1,0 +1,9 @@
+---
+- hosts: managed_nodes
+  become: yes
+  tasks:
+    - name: install htop
+      ansible.builtin.apt:
+        name: htop
+        state: present
+        update_cache: yes

@@ -1,0 +1,13 @@
+<VirtualHost *:{{ web_port }}>
+    ServerName {{ server_name }}
+    DocumentRoot {{ document_root }}
+
+    <Directory {{ document_root }}>
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    # Use absolute paths for Ubuntu
+    ErrorLog /var/log/apache2/error.log
+    CustomLog /var/log/apache2/access.log combined
+</VirtualHost> 

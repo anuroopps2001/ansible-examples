@@ -1,0 +1,28 @@
+---
+- name: Handlers play
+  hosts: managed_nodes
+  become: true
+  gather_facts: no
+  tasks:
+    - name: Install apache
+      ansible.builtin.apt:
+        name: apache2
+        state: present
+
+    - name: Update index page
+      ansible.builtin.copy:
+        content: "Version 1"
+        dest: /var/www/html/index.html
+      notify: Restart Apache # run task specified under handlers with the same name
+
+    - name: Ensure apache config file exists
+      ansible.builtin.file:
+        path: /etc/apache2/conf-available/demo.conf
+        state: touch
+      notify: Restart Apache
+
+  handlers:
+    - name: Restart Apache
+      ansible.builtin.service:
+        name: apache2
+        state: restarted

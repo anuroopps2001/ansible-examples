@@ -1,0 +1,50 @@
+---
+- name: Enable intranet services
+  hosts: managed_nodes
+  tasks:
+    - name: Latest version of httpd and firewalld installed
+      become: true
+      ansible.builtin.apt:
+        name:
+          - apache2
+          - firewalld
+        state: latest
+        update_cache: true
+
+    - name: Test html page is installed
+      become: true
+      ansible.builtin.copy:
+        content: "Welcome to example.com"
+        dest: /var/www/html/index.html
+
+    - name: Ensure apache and firewalld are running
+      become: true
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - firewalld
+
+    - name: Firewall permits httpd access
+      become: true
+      ansible.posix.firewalld:
+        service: http
+        permanent: true
+        state: enabled
+        immediate: true
+
+    - name: Start webservice
+      become: true
+      ansible.builtin.service:
+        name: apache2
+        state: started
+        enabled: true
+- name: Test intranet web server
+  hosts: managed_nodes
+  tasks:
+    - name: connect to the remote server on port 80
+      ansible.builtin.uri:
+        url: http://10.50.3.7
+        return_content: true
+        status_code: 200

@@ -1,0 +1,22 @@
+---
+- name: handler failure play
+  hosts: managed_nodes
+  gather_facts: no
+  tasks:
+    - name: Update index image
+      become: true
+      ansible.builtin.copy:
+        content: "Failure test after ignoring errors!"
+        dest: /var/www/html/index.html
+      notify: Restart Apache
+
+    - name: Force a Failure
+      ansible.builtin.command: /bin/false
+      ignore_errors: true
+
+  handlers:
+    - name: Restart Apache
+      become: true
+      ansible.builtin.service:
+        name: apache2
+        state: restarted

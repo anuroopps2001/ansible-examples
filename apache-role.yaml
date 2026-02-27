@@ -1,0 +1,6 @@
+---
+- name: first-apache-role
+  hosts: managed_nodes
+  become: yes
+  roles:
+    - apache
