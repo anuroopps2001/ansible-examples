@@ -1,0 +1,6 @@
+---
+- name: Importing tasks play
+  hosts: managed_nodes
+  tasks:
+    - name: Import curl task
+      ansible.builtin.import_tasks: tasks/install.yml

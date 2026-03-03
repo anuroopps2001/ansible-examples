@@ -1,0 +1,8 @@
+---
+- name: Install playbook
+  hosts: managed_nodes
+  tasks:
+    - name: Install curl
+      ansible.builtin.apt:
+        name: curl
+        state: latest

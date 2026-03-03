@@ -1,0 +1,6 @@
+- name: Pre-deployment Backup
+  ansible.builtin.copy:
+    src: /etc/apache2/sites-available/000-default.conf
+    dest: /etc/apache2/sites-available/000-default.conf.bak
+    remote_src: yes
+  ignore_errors: yes  # In case it's a fresh install and the file doesn't exist yet

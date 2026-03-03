@@ -1,0 +1,9 @@
+---
+- name: deploy playbook
+  hosts: managed_nodes
+  tasks:
+    - name: Create a file
+      ansible.builtin.file:
+        path: /tmp/demo.txt
+        state: touch
+      changed_when: false

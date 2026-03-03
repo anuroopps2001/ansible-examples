@@ -1,0 +1,17 @@
+---
+- name: "Ensure sudo is installed"
+  ansible.builtin.apt:
+    name: sudo
+    state: latest
+
+- name: Ensure sudo log files exists
+  ansible.builtin.lineinfile:
+    path: /etc/sudoers
+    # to see if there is already a line starting with Defaults logfile=
+    regexp: '^Defaults\s*logfile="{{ sudo_log }}"'
+    # If found, replace it; if not, add this 
+    line: 'Defaults logfile="{{ sudo_log }}"'
+    # It places the line near the top of the file so it's easy for humans to find.
+    insertafter: "^# Defaults specification"
+    # Check for mistakes in ansible temp file before modifying original file
+    validate: /usr/sbin/visudo -cf %s

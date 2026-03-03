@@ -1,0 +1,49 @@
+- block:
+    - name: Deploy Apache virtual host config
+      ansible.builtin.template:
+        src: vhost.conf.j2
+        dest: /etc/apache2/sites-available/000-default.conf
+      register: config_deploy
+
+    - name: Inspect deployment variable
+      ansible.builtin.debug:
+        var: config_deploy
+
+    - name: Validate Apache config
+      ansible.builtin.command: apache2ctl configtest
+      register: validation
+      changed_when: false
+      # Note: configtest often outputs to stderr, not stdout
+      failed_when: validation.rc != 0
+
+    - name: Restart apache
+      ansible.builtin.service:
+        name: apache2
+        state: restarted
+      when: config_deploy.changed
+
+    - name: Wait for apache to respond
+      ansible.builtin.uri:
+        url: "http://localhost:{{ web_port }}"
+        status_code: 200
+      register: health
+      retries: 5
+      delay: 5
+      until: health.status == 200
+      when: config_deploy.changed  # This task will be triggered only when specific condition satisfied
+
+    - name: Display output
+      debug:
+        var: health
+
+  rescue:
+    - name: Restore backup config
+      ansible.builtin.copy:
+        src: /etc/apache2/sites-available/000-default.conf.bak
+        dest: /etc/apache2/sites-available/000-default.conf
+        remote_src: true
+      when: config_deploy is defined # Only restore if we actually tried to change it
+
+    - name: Fail Deployment
+      ansible.builtin.fail:
+        msg: "Apache config invalid. Rolled back to the .bak file successfully."

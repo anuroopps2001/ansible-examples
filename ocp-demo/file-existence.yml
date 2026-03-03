@@ -1,0 +1,19 @@
+---
+- name: Check for specific file existance
+  hosts: master_nodes
+  tasks:
+    - block:
+        - name: check for file
+          ansible.builtin.stat:
+            path: /etc/foo.conf
+          register: output
+        - name: get the required execution output
+          ansible.builtin.debug:
+            var: output
+
+      rescue:
+        - name: Exit cleanly
+          ansible.builtin.fail:
+            msg: "File doesn;t exists"
+          when: output.exists
+

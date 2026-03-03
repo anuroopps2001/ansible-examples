@@ -1,0 +1,7 @@
+---
+- name: Deploy web server using apache
+  hosts: nodes
+  tasks:
+    - name: Deploy web server
+      ansible.builtin.include_role:
+        name: deploy-web-server

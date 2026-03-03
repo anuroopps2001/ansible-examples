@@ -1,0 +1,15 @@
+---
+- name: Ensure message of the day configured properly
+  ansible.builtin.copy:
+    src: "{{ motd_file }}"
+    dest: /etc/motd
+    owner: root
+    group: root
+    mode: 0644
+
+- name: Ensure local login banner is configured properly
+  ansible.builtin.template:
+    #file that contains a message or system identification to be displayed before the login prompt on the terminal (TTY
+    src: "{{ issue_file }}"
+    dest: /etc/issue
+    mode: 0644

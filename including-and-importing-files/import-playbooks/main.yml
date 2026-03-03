@@ -1,0 +1,14 @@
+---
+- name: Local Play
+  hosts: localhost
+  tasks:
+    - name: Display a message
+      ansible.builtin.debug:
+        msg: This is local play
+
+
+- name: Imported play to install curl package
+  ansible.builtin.import_playbook: install.yml  # playbook file name
+
+- name: Imported play to deploy an file on remote server
+  ansible.builtin.import_playbook: deploy.yml   # second playbook name

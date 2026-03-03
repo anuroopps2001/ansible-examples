@@ -1,0 +1,9 @@
+- name: Performing Security Scanning and Configuration-Ubuntu
+  hosts: nodes
+  become: true
+  vars_files:
+    - ../vars/vars.yml
+    - ../vars/baseline_exclusions.yml
+
+  roles:
+    - security-baseline-ubuntu

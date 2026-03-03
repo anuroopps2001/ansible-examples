@@ -1,0 +1,4 @@
+---
+env_label: "DEVELOPMENT"
+dns_server: "10.10.1.1"
+log_level: "debug"

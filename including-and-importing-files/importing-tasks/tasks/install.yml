@@ -1,0 +1,5 @@
+- name: Install curl
+  ansible.builtin.apt:
+    name: curl
+    state: latest
+
